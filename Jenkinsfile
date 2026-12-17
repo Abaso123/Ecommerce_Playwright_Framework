@@ -43,20 +43,28 @@ pipeline {
     }
 
     post {
-        always {
-            archiveArtifacts artifacts:
-                'playwright-report/**/*, test-results/**/*',
-                allowEmptyArchive: true
+    always {
 
-            echo 'Test execution completed.'
-        }
+        // Archive Playwright reports
+        archiveArtifacts artifacts: 'playwright-report/**/*, test-results/**/*',
+                         allowEmptyArchive: true
 
-        success {
-            echo 'Playwright tests passed!'
-        }
+        // Publish HTML Report
+        publishHTML(target: [
+            reportName: 'Playwright HTML Report',
+            reportDir: 'playwright-report',
+            reportFiles: 'index.html',
+            keepAll: true,
+            alwaysLinkToLastBuild: true,
+            allowMissing: true
+        ])
+    }
 
-        failure {
-            echo 'Playwright tests failed. Check console output and reports.'
-        }
+    success {
+        echo 'Pipeline executed successfully!'
+    }
+
+    failure {
+        echo 'Pipeline failed!'
     }
 }
