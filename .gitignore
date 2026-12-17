@@ -1,0 +1,16 @@
+# Node modules
+node_modules/
+
+# Playwright reports
+playwright-report/
+test-results/
+
+# Environment variables
+.env
+
+# Debug logs
+npm-debug.log*
+
+# Operating system files
+.DS_Store
+Thumbs.db

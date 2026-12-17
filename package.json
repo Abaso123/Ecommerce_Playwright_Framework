@@ -1,0 +1,30 @@
+
+{
+  "name": "ecommerce_playwright_framework",
+  "version": "1.0.0",
+  "description": "Ecommerce Playwright Automation Framework",
+  "main": "index.js",
+  "scripts": {
+    "test": "npx playwright test",
+    "test:headed": "npx playwright test --headed",
+    "test:ui": "npx playwright test --ui",
+    "test:debug": "npx playwright test --debug",
+    "test:report": "npx playwright show-report",
+    "test:chrome": "npx playwright test --project=chromium"
+  },
+  "keywords": [
+    "playwright",
+    "automation",
+    "testing",
+    "ecommerce"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10"
+  }
+}
