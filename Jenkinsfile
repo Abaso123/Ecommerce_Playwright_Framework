@@ -1,70 +1,35 @@
-
 pipeline {
     agent any
 
-    options {
-        timestamps()
-        disableConcurrentBuilds()
-    }
-
     stages {
-
-        stage('Checkout') {
-            steps {
-                echo 'Checking out E-commerce framework'
-                checkout scm
-            }
-        }
-
-        stage('Verify Node and NPM') {
-            steps {
-                bat 'node -v'
-                bat 'npm -v'
-            }
-        }
-
         stage('Install Dependencies') {
             steps {
-                bat 'npm ci'
+                bat 'npm install'
             }
         }
 
-        stage('Install Playwright Browser') {
+        stage('Run Playwright Tests') {
             steps {
-                bat 'npx playwright install chromium'
-            }
-        }
-
-        stage('Execute Playwright Tests') {
-            steps {
-                bat 'npx playwright test --project=chromium'
+                bat 'npx playwright test'
             }
         }
     }
 
     post {
-    always {
+        always {
+            publishHTML(target: [
+                reportName: 'Playwright HTML Report',
+                reportDir: 'playwright-report',
+                reportFiles: 'index.html',
+                keepAll: true,
+                alwaysLinkToLastBuild: true,
+                allowMissing: true
+            ])
 
-        // Archive Playwright reports
-        archiveArtifacts artifacts: 'playwright-report/**/*, test-results/**/*',
-                         allowEmptyArchive: true
-
-        // Publish HTML Report
-        publishHTML(target: [
-            reportName: 'Playwright HTML Report',
-            reportDir: 'playwright-report',
-            reportFiles: 'index.html',
-            keepAll: true,
-            alwaysLinkToLastBuild: true,
-            allowMissing: true
-        ])
-    }
-
-    success {
-        echo 'Pipeline executed successfully!'
-    }
-
-    failure {
-        echo 'Pipeline failed!'
+            archiveArtifacts(
+                artifacts: 'playwright-report/**/*, test-results/**/*',
+                allowEmptyArchive: true
+            )
+        }
     }
 }
