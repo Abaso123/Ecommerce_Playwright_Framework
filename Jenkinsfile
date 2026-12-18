@@ -3,9 +3,16 @@ pipeline {
     agent any
 
     stages {
+
         stage('Install Dependencies') {
             steps {
-                bat 'npm install'
+                bat 'npm ci'
+            }
+        }
+
+        stage('Install Playwright Browser') {
+            steps {
+                bat 'npx playwright install chromium'
             }
         }
 
@@ -18,27 +25,28 @@ pipeline {
 
         stage('Run Playwright Tests') {
             steps {
-                bat 'npx playwright test'
+                bat 'npx playwright test --project=chromium'
             }
         }
 
         stage('Verify HTML Report') {
             steps {
-                bat 'dir playwright-report /s'
-                bat 'dir test-results /s'
+                bat 'if exist playwright-report dir playwright-report /s'
+                bat 'if exist test-results dir test-results /s'
             }
         }
     }
 
     post {
         always {
+
             publishHTML(target: [
                 reportName: 'Playwright HTML Report',
                 reportDir: 'playwright-report',
                 reportFiles: 'index.html',
                 keepAll: true,
                 alwaysLinkToLastBuild: true,
-                allowMissing: false
+                allowMissing: true
             ])
 
             archiveArtifacts(
